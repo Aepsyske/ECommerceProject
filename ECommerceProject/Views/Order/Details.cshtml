@@ -1,0 +1,171 @@
+﻿@model ECommerceBL.ViewModels.OrderVM.GetOrderViewModel
+
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+}
+
+<div class="container my-5">
+
+    <!-- Notification Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+            ✓ @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+            ✕ @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm mb-2">&larr; Back to Order History</a>
+            <h2 class="mb-1 fw-bold">Order Details</h2>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted fs-6">Order #: <strong>@Model.OrderNumber</strong></span>
+
+                @{
+                    var badgeClass = Model.Status switch
+                    {
+                        ECommerceDL.Entities.OrderStatus.Pending => "bg-warning text-dark",
+                        ECommerceDL.Entities.OrderStatus.Confirmed => "bg-info text-white",
+                        ECommerceDL.Entities.OrderStatus.Delievered => "bg-success text-white",
+                        ECommerceDL.Entities.OrderStatus.Cancelled => "bg-danger text-white",
+                        _ => "bg-secondary text-white"
+                    };
+                }
+                <span class="badge @badgeClass px-3 py-2 rounded-pill fw-semibold">@Model.Status</span>
+            </div>
+        </div>
+
+        <!-- Dynamic Admin Action Buttons -->
+        <div class="d-flex align-items-center gap-2">
+            @if (Model.Status == ECommerceDL.Entities.OrderStatus.Pending)
+            {
+                <!-- Confirm Action -->
+                @if (User.IsInRole("Admin"))
+                {
+                    <form asp-controller="Order" asp-action="Confirm" asp-route-id="@Model.ID" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success fw-semibold shadow-sm">
+                        ✓ Confirm Order
+                    </button>
+                </form>
+                }
+
+                <!-- Cancel Action -->
+                @if (User.IsInRole("Admin"))
+                {
+                    <form asp-controller="Order" asp-action="Cancel" asp-route-id="@Model.ID" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger fw-semibold shadow-sm"
+                            onclick="return confirm('Are you sure you want to cancel this order?');">
+                        ✕ Cancel
+                    </button>
+                </form>
+                }
+            }
+            else if (Model.Status == ECommerceDL.Entities.OrderStatus.Confirmed)
+            {
+                <!-- Deliver Action -->
+                @if (User.IsInRole("Admin"))
+                {
+                    <form asp-controller="Order" asp-action="Deliver" asp-route-id="@Model.ID" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary fw-semibold shadow-sm">
+                        🚚 Mark as Delivered
+                    </button>
+                </form>
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <!-- Cancel Action -->
+                    <form asp-controller="Order" asp-action="Cancel" asp-route-id="@Model.ID" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger fw-semibold shadow-sm"
+                            onclick="return confirm('Are you sure you want to cancel this order?');">
+                        ✕ Cancel
+                    </button>
+                </form>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Main Grid Content -->
+    <div class="row g-4">
+
+        <!-- Left Column: Customer & Shipping Info -->
+        <div class="col-lg-4">
+            <!-- Customer Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold text-primary mb-3">Customer Information</h5>
+                    <p class="mb-2"><strong>Email:</strong> <span class="text-muted d-block">@Model.CustomerEmail</span></p>
+                    <p class="mb-2"><strong>Phone:</strong> <span class="text-muted d-block">@Model.PhoneNumber</span></p>
+                    <p class="mb-0"><strong>Placed On:</strong> <span class="text-muted d-block">@Model.OrderDate.ToString("MMMM dd, yyyy - HH:mm")</span></p>
+                </div>
+            </div>
+
+            <!-- Address Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold text-primary mb-3">Shipping Address</h5>
+                    <p class="mb-1 fw-semibold text-dark">@Model.Street</p>
+                    <p class="mb-1 text-muted">@Model.City</p>
+                    <p class="mb-0 text-muted">@Model.Country</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Purchased Line Items -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-0">
+                    <h5 class="card-title fw-bold mb-0">Purchased Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="ps-4">Product Name</th>
+                                <th scope="col" class="text-center">Unit Price</th>
+                                <th scope="col" class="text-center">Qty</th>
+                                <th scope="col" class="text-end pe-4">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold text-dark">
+                                        @item.ProductName
+                                    </td>
+                                    <td class="text-center">@item.UnitPrice.ToString("C")</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark border px-3 py-1">@item.Quantity</span>
+                                    </td>
+                                    <td class="text-end pe-4 fw-bold">@item.SubTotal.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold fs-5 py-3">Total Amount:</td>
+                                <td class="text-end pe-4 fw-bold fs-4 text-primary py-3">@Model.TotalAmount.ToString("C")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

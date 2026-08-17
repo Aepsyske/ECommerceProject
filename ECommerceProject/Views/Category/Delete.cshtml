@@ -1,0 +1,33 @@
+﻿@model ECommerceBL.ViewModels.CategoryVM.GetCategoriesViewModel
+
+@{
+    ViewData["Title"] = "Delete Product";
+}
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div id="Alert" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is not null)
+{
+    <div id="Alert" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<h2>Delete Category</h2>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model?.Name</strong>?
+</div>
+
+<form asp-action="DeleteConfirm" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ID" value="@Model?.ID" />
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

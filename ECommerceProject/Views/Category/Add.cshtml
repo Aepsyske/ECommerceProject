@@ -1,0 +1,43 @@
+﻿@model ECommerceBL.ViewModels.CategoryVM.AddCategoryViewModel
+@{
+    ViewData["Title"] = "Add Category";
+}
+
+<div class="container my-5" style="max-width: 520px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">Add Category</h4>
+        <a asp-action="Index" class="text-decoration-none small text-muted">&larr; Back to categories</a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="AddCategory" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Name</label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g. Electronics" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Optional"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Add Category</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

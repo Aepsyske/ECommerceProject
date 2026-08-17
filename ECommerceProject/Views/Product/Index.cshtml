@@ -1,0 +1,237 @@
+﻿@model PaginatedList<ProductsViewModel>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Dismissible Alert Messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show text-center mb-0 rounded-0 shadow-sm" role="alert">
+        <span>@TempData["SuccessMessage"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show text-center mb-0 rounded-0 shadow-sm" role="alert">
+        <span>@TempData["ErrorMessage"]</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Modern Hero Banner -->
+<div class="hero-section text-white text-center d-flex align-items-center justify-content-center position-relative overflow-hidden"
+     style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); min-height: 400px;">
+    <div class="container position-relative py-5">
+        <span class="badge bg-primary bg-opacity-75 text-uppercase px-3 py-2 rounded-pill tracking-wider mb-3">New Collection</span>
+        <h1 class="display-4 fw-bold mb-3">Elevate Your Everyday Style</h1>
+        <p class="lead text-white-50 mb-4 mx-auto" style="max-width: 600px;">
+            Discover curated arrivals crafted with quality materials designed just for you.
+        </p>
+        <a href="#featured" class="btn btn-light btn-lg px-4 rounded-pill shadow-sm fw-semibold">
+            Shop Collection &darr;
+        </a>
+    </div>
+</div>
+
+<!-- Category Strip (Optional) -->
+@if (ViewBag.Categories != null)
+{
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0">Browse Categories</h5>
+            <a asp-controller="Category" asp-action="Index" class="btn btn-link text-decoration-none text-primary p-0">
+                All Categories &rarr;
+            </a>
+        </div>
+    </div>
+}
+
+<!-- Main Product Section -->
+<div class="container my-5" id="featured">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0 text-dark">Featured Products</h3>
+            <p class="text-muted small mb-0">Discover our latest additions</p>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Add" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                + Add Product
+            </a>
+        }
+    </div>
+
+    <!-- Empty State -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 my-4 bg-light rounded-4 border border-dashed">
+            <p class="text-muted fs-5 mb-0">No products available right now.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Product Grid -->
+        <div class="row g-4">
+            @foreach (var product in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm product-card rounded-3 overflow-hidden">
+                        <!-- Image Container -->
+                        <div class="position-relative overflow-hidden bg-light" style="height: 230px;">
+                            <img src="@product.PictureURL"
+                                 class="w-100 h-100 object-fit-cover product-img"
+                                 alt="@product.Name"
+                                 loading="lazy" />
+                            @if (!product.IsActive)
+                            {
+                                <span class="badge bg-danger position-absolute top-0 end-0 m-2 px-2 py-1 shadow-sm">
+                                    Out of Stock
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="card-body d-flex flex-column p-3">
+                            <span class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.725rem; letter-spacing: 0.5px;">
+                                @(string.IsNullOrEmpty(product.CategoryName) ? "General" : product.CategoryName)
+                            </span>
+                            <h6 class="card-title fw-bold text-dark text-truncate mb-1" title="@product.Name">
+                                @product.Name
+                            </h6>
+                            <div class="mt-auto pt-2">
+                                <span class="fs-6 fw-bold text-primary">@product.Price.ToString("C")</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="card-footer bg-white border-0 p-3 pt-0 d-flex gap-2">
+                            <a asp-action="ProductDetails" asp-route-id="@product.ID"
+                               class="btn btn-sm btn-outline-secondary flex-grow-1 rounded-2 fw-semibold">
+                                View
+                            </a>
+
+                            <form asp-controller="Basket" asp-action="AddToBasket" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@product.ID" />
+                                <button type="submit"
+                                        class="btn btn-sm btn-primary px-3 rounded-2"
+                                        title="Add to Basket"
+                                        @(product.IsActive ? "" : "disabled")>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart-plus" viewBox="0 0 16 16">
+                                        <path d="M9 5.5a.5.5 0 0 0-1 0V7H6.5a.5.5 0 0 0 0 1H8v1.5a.5.5 0 0 0 1 0V8h1.5a.5.5 0 0 0 0-1H9V5.5z" />
+                                        <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1H.5zm3.915 10L3.102 4h10.796l-1.313 7h-8.17zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination Controls -->
+        @if (Model.totalPages > 1)
+        {
+            <nav class="mt-5" aria-label="Page navigation">
+                <ul class="pagination justify-content-center gap-1">
+                    <!-- Previous -->
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link rounded-2 shadow-sm"
+                           asp-action="Index"
+                           asp-route-pageIndex="@(Model.pageIndex - 1)">
+                            &laquo; Prev
+                        </a>
+                    </li>
+
+                    <!-- Page Numbers -->
+                    @for (int i = 1; i <= Model.totalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.pageIndex ? "active" : "")">
+                            <a class="page-link rounded-2 shadow-sm"
+                               asp-action="Index"
+                               asp-route-pageIndex="@i">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <!-- Next -->
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <a class="page-link rounded-2 shadow-sm"
+                           asp-action="Index"
+                           asp-route-pageIndex="@(Model.pageIndex + 1)">
+                            Next &raquo;
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="text-danger mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-exclamation-circle" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                        <path d="M7.002 11a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm.1-7.1 0 .639C7.023 6.5 7 8 7 8h2s-.023-1.5-.102-3.461l-.001-.639h-1.898z" />
+                    </svg>
+                </div>
+                <p class="mb-1 fs-5 fw-semibold">Are you sure you want to delete this category?</p>
+                <p class="text-muted mb-0" id="modalCategoryName"></p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pt-0">
+                <button type="button" class="btn btn-secondary px-4 rounded-2" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" asp-controller="Category" asp-action="Delete" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ID" id="modalCategoryId" value="" />
+                    <button type="submit" class="btn btn-danger px-4 rounded-2">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-card {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .product-card .product-img {
+            transition: transform 0.35s ease;
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const id = button.getAttribute('data-category-id');
+                const name = button.getAttribute('data-category-name');
+
+                document.getElementById('modalCategoryId').value = id;
+                document.getElementById('modalCategoryName').textContent = `Category: "${name}"`;
+            });
+        }
+    </script>
+}

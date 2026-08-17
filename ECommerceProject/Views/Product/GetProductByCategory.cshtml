@@ -1,0 +1,70 @@
+﻿@model IEnumerable<ECommerceBL.ViewModels.ProductVM.ProductsViewModel>
+@{
+    ViewData["Title"] = "Category Products";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success text-center mb-0 rounded-0">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger text-center mb-0 rounded-0">@TempData["ErrorMessage"]</div>
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a asp-action="Index" class="text-decoration-none small text-muted">&larr; All Products</a>
+            <h4 class="mb-0">
+                @(Model.Any() ? Model.First().CategoryName : "Category")
+            </h4>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Add" class="btn btn-outline-primary btn-sm">+ Add Product</a>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted text-center py-5">No products available in this category right now.</p>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var product in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm product-card">
+                        <div class="position-relative">
+                            <img src="@product.PictureURL" class="card-img-top" alt="@product.Name"
+                                 style="height:220px;object-fit:cover;" />
+                            @if (!product.IsActive)
+                            {
+                                <span class="badge bg-dark position-absolute top-0 end-0 m-2">Out of Stock</span>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-1">@product.CategoryName</p>
+                            <h6 class="card-title mb-1">@product.Name</h6>
+                            <p class="fw-bold mb-2">@product.Price.ToString("C")</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 d-flex justify-content-between">
+                            <a asp-action="ProductDetails" asp-route-id="@product.ID"
+                               class="btn btn-sm btn-outline-primary w-100 me-1">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .product-card:hover {
+        transform: translateY(-4px);
+        transition: transform 0.2s ease-in-out;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08) !important;
+    }
+</style>

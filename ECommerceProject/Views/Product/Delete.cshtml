@@ -1,0 +1,18 @@
+﻿@model ECommerceBL.ViewModels.ProductVM.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = "Delete Product";
+}
+
+<h2>Delete Product</h2>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model?.Name</strong>?
+</div>
+
+<form asp-action="DeleteConfirm" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ID" value="@Model?.ID" />
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

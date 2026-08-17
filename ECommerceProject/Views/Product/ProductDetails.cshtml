@@ -1,0 +1,50 @@
+﻿@model ECommerceBL.ViewModels.ProductVM.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model?.Name ?? "Product Details";
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (Model is null)
+{
+    <p>Product not found.</p>
+}
+else
+{
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-5">
+                <img src="@Model.PictureURL" class="img-fluid rounded shadow-sm" alt="@Model.Name" />
+            </div>
+            <div class="col-md-7">
+                <p class="text-muted mb-1">@Model.CategoryName</p>
+                <h2>@Model.Name</h2>
+                <h4 class="fw-bold my-3">@Model.Price.ToString("C")</h4>
+
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success mb-3">In Stock (@Model.Quantity available)</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger mb-3">Out of Stock</span>
+                }
+
+                <p>@Model.Description</p>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-action="Index" class="btn btn-outline-primary">Back to Products</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Update" asp-route-ID="@Model.ID" class="btn btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-ID="@Model.ID" class="btn btn-outline-danger">Delete</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

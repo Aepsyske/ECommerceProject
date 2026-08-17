@@ -1,0 +1,68 @@
+﻿@model IEnumerable<ECommerceBL.ViewModels.CategoryVM.GetCategoriesViewModel>
+@{
+    ViewData["Title"] = "Categories";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success text-center mb-0 rounded-0">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger text-center mb-0 rounded-0">@TempData["ErrorMessage"]</div>
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">Categories</h4>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Add" class="btn btn-outline-primary btn-sm">+ Add Category</a>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted text-center py-5">No categories yet.</p>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var category in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm category-card">
+                        <div class="card-body">
+                            <h6 class="card-title mb-1">@category.Name</h6>
+                            <p class="text-muted small mb-0">
+                                @(string.IsNullOrWhiteSpace(category.Description) ? "No description" : category.Description)
+                            </p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0 d-flex gap-2">
+                            <a asp-controller="Product" asp-action="GetProductByCategory" asp-route-id="@category.ID"
+                               class="btn btn-sm btn-outline-secondary flex-fill">View Products</a>
+                               @if(User.IsInRole("Admin"))
+                               {
+                            <a asp-action="Update" asp-route-ID="@category.ID"
+                               class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="Delete" asp-route-ID="@category.ID" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this category? This cannot be undone.');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .category-card:hover {
+        transform: translateY(-4px);
+        transition: transform 0.2s ease-in-out;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08) !important;
+    }
+</style>
